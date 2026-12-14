@@ -1,0 +1,69 @@
+name: CI Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check POSIX shell syntax
+        run: |
+          sh -n module/customize.sh
+          sh -n module/action.sh
+          sh -n module/uninstall.sh
+          sh -n scripts/build.sh
+
+      - name: Verify LF line endings on Android module files
+        run: |
+          python3 - <<'EOF'
+          import pathlib, sys
+          bad = []
+          for p in pathlib.Path("module").rglob("*"):
+              if p.is_file() and b"\r\n" in p.read_bytes():
+                  bad.append(str(p))
+          if bad:
+              print("CRLF detected in:", bad)
+              sys.exit(1)
+          print("OK: all files under module/ use LF line endings.")
+          EOF
+
+      - name: Run unit test suite (default awk)
+        run: python3 tests/test_enabler.py
+
+      - name: Verify BusyBox awk and GNU gawk compatibility
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq busybox-static gawk
+          PYTHONPATH=. python3 - <<'EOF'
+          import xml.etree.ElementTree as ET
+          from tests.test_enabler import (
+              SAMPLE_FEATURE_XML_FALSE,
+              SAMPLE_FEATURE_XML_MISSING,
+              SAMPLE_FEATURE_XML_ALREADY_TRUE,
+              run_patch_awk,
+          )
+
+          for name, prefix in [("busybox awk", ["busybox", "awk"]), ("gawk", ["gawk"])]:
+              for label, sample in [
+                  ("false->true", SAMPLE_FEATURE_XML_FALSE),
+                  ("missing->insert", SAMPLE_FEATURE_XML_MISSING),
+                  ("already-true", SAMPLE_FEATURE_XML_ALREADY_TRUE),
+              ]:
+                  out1 = run_patch_awk(sample, prefix)
+                  out2 = run_patch_awk(out1, prefix)
+                  assert out1 == out2, f"{name} ({label}) not idempotent"
+                  root = ET.fromstring(out1.encode("utf-8"))
+                  vals = [el.text.strip() for el in root.findall("bool[@name='support_dolby']")]
+                  assert vals == ["true"], f"{name} ({label}) unexpected vals: {vals}"
+              print(f"PASS: {name}")
+          EOF
+
+      - name: Smoke-test module ZIP build
+        run: python3 scripts/build.py

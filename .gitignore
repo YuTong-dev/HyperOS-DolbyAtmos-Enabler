@@ -1,0 +1,18 @@
+# Build outputs
+dist/
+*.zip
+*.tar.gz
+
+# Proprietary vendor/ROM dumps (never commit!)
+piano.xml
+dax-default.xml
+*.so
+*.bin
+*.img
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+Thumbs.db

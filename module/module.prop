@@ -1,0 +1,7 @@
+id=HyperOS_DolbyAtmos_Enabler
+name=HyperOS Dolby Atmos Enabler (原厂杜比全景声唤醒修复)
+version=v1.0.0
+versionCode=10000
+author=YuTong-dev
+description=动态修复澎湃 OS 2/3（含跨机型移植包）屏蔽 support_dolby 与缺失杜比控制属性导致的 DAP 音效引擎未激活问题，无损唤醒设备原厂杜比全景声调音曲线与情景模式。
+updateJson=https://raw.githubusercontent.com/YuTong-dev/HyperOS-DolbyAtmos-Enabler/main/update.json

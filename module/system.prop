@@ -1,0 +1,8 @@
+# HyperOS Dolby Atmos Enabler — System Properties
+# Wakes up HyperOS DolbyEffectController (miui-services.jar) & MiSound Dolby features
+ro.vendor.audio.dolby.dax.support=true
+vendor.audio.dolby.control.support=true
+ro.vendor.audio.dolby.fade_switch=true
+ro.vendor.audio.sfx.scenario=true
+ro.vendor.audio.sfx.independentequalizer=true
+persist.vendor.audio.dolbysurround.enable=true
